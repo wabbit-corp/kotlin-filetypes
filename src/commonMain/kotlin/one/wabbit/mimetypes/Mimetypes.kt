@@ -1,4 +1,4 @@
-import java.util.Locale
+import kotlin.jvm.JvmInline
 
 // -------------------------
 // Newtypes (IDs)
@@ -18,7 +18,7 @@ object Normalization {
     fun ext(raw: String): String =
         raw.trim()
             .removePrefix(".")
-            .lowercase(Locale.ROOT)
+            .lowercase()
 
     fun fileName(raw: String): String = raw.trim()
 
@@ -32,7 +32,7 @@ object Normalization {
         if (n.isEmpty()) return emptyList()
         if (n.startsWith(".") && n.count { it == '.' } == 1) return emptyList()
 
-        val parts = n.lowercase(Locale.ROOT).split('.')
+        val parts = n.lowercase().split('.')
         if (parts.size <= 1) return emptyList()
 
         val out = ArrayList<String>(maxParts)
@@ -252,21 +252,21 @@ class OntologyBuilder {
 
     fun mime(value: String, description: String? = null, aliases: Set<String> = emptySet()): MimeTypeId {
         val id = MimeTypeId(value)
-        mimeTypes.putIfAbsent(id, MimeType(id, value, aliases = aliases))
+        mimeTypes.getOrPut(id) { MimeType(id, value, aliases = aliases) }
         return id
     }
 
     fun ext(raw: String, description: String? = null): ExtensionId {
         val canon = Normalization.ext(raw)
         val id = ExtensionId(canon)
-        extensions.putIfAbsent(id, FileExtension(id, canon))
+        extensions.getOrPut(id) { FileExtension(id, canon) }
         return id
     }
 
     fun knownName(name: String, ignoreCase: Boolean = false, description: String? = null): KnownNameId {
         val n = Normalization.fileName(name)
         val id = KnownNameId(n)
-        knownNames.putIfAbsent(id, KnownFileName(id, n, ignoreCase = ignoreCase))
+        knownNames.getOrPut(id) { KnownFileName(id, n, ignoreCase = ignoreCase) }
         return id
     }
 
@@ -278,7 +278,7 @@ class OntologyBuilder {
         description: String? = null
     ): DetectorId {
         val did = DetectorId(id)
-        detectors.putIfAbsent(did, DetectorSpec(did, kind, produces, priority))
+        detectors.getOrPut(did) { DetectorSpec(did, kind, produces, priority) }
         return did
     }
 
